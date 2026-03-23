@@ -7,6 +7,7 @@
     "light": "Low to bright indirect light",
     "humidity": "Low (drought tolerant)",
     "temperature": "15-30\u00b0C",
+    "nutrients": "Balanced 10-10-10 fertilizer (diluted to half strength)",
     "care_tips": [
       "Very drought tolerant - only water when soil is completely dry",
       "Can survive in low light but grows faster in bright indirect light",
@@ -22,6 +23,7 @@
     "light": "Low to medium indirect light",
     "humidity": "Medium to high",
     "temperature": "18-27\u00b0C",
+    "nutrients": "Balanced 20-20-20 liquid fertilizer (monthly during growing season)",
     "care_tips": [
       "Water when top 2 inches of soil are dry",
       "Very forgiving and easy to care for",
@@ -37,6 +39,7 @@
     "light": "Bright indirect light",
     "humidity": "Medium to high",
     "temperature": "18-27\u00b0C",
+    "nutrients": "Balanced 20-20-20 or high nitrogen fertilizer for foliage",
     "care_tips": [
       "Water when top 2-3 inches of soil are dry",
       "Loves humidity - mist regularly or use humidifier",
@@ -52,6 +55,7 @@
     "light": "Bright indirect light",
     "humidity": "Medium",
     "temperature": "18-27\u00b0C",
+    "nutrients": "Balanced 10-10-10 or 20-20-20 fertilizer",
     "care_tips": [
       "Keep soil lightly moist but not soggy",
       "Brown tips indicate over-watering or tap water chemicals",

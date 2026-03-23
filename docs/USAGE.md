@@ -8,6 +8,16 @@ Initialize your plant care system:
 ./plant-care setup
 ```
 
+### Quick Care Lookup
+Get instant care information for any plant type:
+```bash
+./plant-care "Snake Plant"
+./plant-care pothos
+./plant-care monstera
+```
+
+This is shorthand for `./plant-care care "Snake Plant"`
+
 ### Adding Plants
 Add a plant by its common name:
 ```bash
@@ -42,15 +52,35 @@ See what needs watering:
 ./plant-care watering commence
 ```
 
+See only the most overdue plants:
+```bash
+./plant-care overdue-water
+```
+
 Record watering:
 ```bash
 ./plant-care water "Kitchen Vine"
 ```
 
+Update watering date manually:
+```bash
+./plant-care update-watered "Kitchen Vine" 2026-03-15
+```
+
 ### Fertilizing
+See overdue plants with nutrient requirements:
+```bash
+./plant-care overdue-fertilize
+```
+
 Record fertilizing:
 ```bash
 ./plant-care fertilize "Fred"
+```
+
+Update fertilizing date manually:
+```bash
+./plant-care update-fertilized "Fred" 2026-02-20
 ```
 
 ### Removing Plants

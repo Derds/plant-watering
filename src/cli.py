@@ -6,6 +6,7 @@ Plant Care CLI - Main CLI Interface
 import sys
 import os
 import json
+from datetime import datetime
 
 # Add src to path
 sys.path.insert(0, os.path.dirname(__file__))
@@ -174,6 +175,147 @@ def cmd_watering_commence():
     print("")
 
 
+def cmd_overdue_water():
+    """Show plants most overdue for watering."""
+    pm = PlantManager()
+    plants = pm.list_plants()
+    
+    if not plants:
+        print("\n🌱 No plants in collection yet!")
+        return
+    
+    # Calculate overdue plants
+    overdue = []
+    for plant in plants:
+        next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
+        days = days_until(next_date)
+        if days < 0:
+            overdue.append((plant, days))
+    
+    if not overdue:
+        print("\n✅ No plants are overdue for watering!")
+        print("")
+        return
+    
+    # Sort by most overdue first (most negative days)
+    overdue.sort(key=lambda x: x[1])
+    
+    print("\n🔴 OVERDUE FOR WATERING")
+    print("="*50)
+    for plant, days in overdue:
+        next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
+        print(f"\n⚠️  {plant['name']}")
+        print(f"   Type: {plant['common_name']}")
+        print(f"   Should have been watered: {next_date}")
+        print(f"   Status: {abs(days)} days overdue!")
+    print("")
+
+
+def cmd_overdue_fertilize():
+    """Show plants most overdue for fertilizing with nutrient info."""
+    pm = PlantManager()
+    plants = pm.list_plants()
+    
+    if not plants:
+        print("\n🌱 No plants in collection yet!")
+        return
+    
+    # Calculate overdue plants
+    overdue = []
+    for plant in plants:
+        next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
+        days = days_until(next_date)
+        if days < 0:
+            overdue.append((plant, days))
+    
+    if not overdue:
+        print("\n✅ No plants are overdue for fertilizing!")
+        print("")
+        return
+    
+    # Sort by most overdue first
+    overdue.sort(key=lambda x: x[1])
+    
+    # Get nutrient info from API
+    api = PlantAPI()
+    
+    print("\n🌱 OVERDUE FOR FERTILIZING")
+    print("="*50)
+    for plant, days in overdue:
+        next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
+        plant_info = api.search_plant(plant['common_name'])
+        nutrients = plant_info.get('nutrients', 'Balanced houseplant fertilizer') if plant_info else 'Balanced houseplant fertilizer'
+        
+        print(f"\n⚠️  {plant['name']}")
+        print(f"   Type: {plant['common_name']}")
+        print(f"   Should have been fertilized: {next_date}")
+        print(f"   Status: {abs(days)} days overdue!")
+        print(f"   🧪 Nutrients needed: {nutrients}")
+    print("")
+
+
+def cmd_update_watered(args):
+    """Update the last watered date for a plant."""
+    if len(args) < 2:
+        print("❌ Usage: plant-care update-watered <plant_name> <date>")
+        print("   Date format: YYYY-MM-DD")
+        print("   Example: plant-care update-watered \"Snakey\" 2026-03-15")
+        return
+    
+    plant_name = " ".join(args[:-1])
+    date = args[-1]
+    
+    # Validate date format
+    try:
+        datetime.fromisoformat(date)
+    except ValueError:
+        print(f"❌ Invalid date format: {date}")
+        print("   Use YYYY-MM-DD format (e.g., 2026-03-15)")
+        return
+    
+    pm = PlantManager()
+    if pm.update_plant(plant_name, last_watered=date):
+        print(f"\n✅ Updated watering date for '{plant_name}' to {date}")
+        plant = pm.get_plant(plant_name)
+        next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
+        print(f"   Next watering: {next_date}")
+        print("")
+    else:
+        print(f"\n❌ Plant '{plant_name}' not found")
+        print("")
+
+
+def cmd_update_fertilized(args):
+    """Update the last fertilized date for a plant."""
+    if len(args) < 2:
+        print("❌ Usage: plant-care update-fertilized <plant_name> <date>")
+        print("   Date format: YYYY-MM-DD")
+        print("   Example: plant-care update-fertilized \"Snakey\" 2026-03-01")
+        return
+    
+    plant_name = " ".join(args[:-1])
+    date = args[-1]
+    
+    # Validate date format
+    try:
+        datetime.fromisoformat(date)
+    except ValueError:
+        print(f"❌ Invalid date format: {date}")
+        print("   Use YYYY-MM-DD format (e.g., 2026-03-01)")
+        return
+    
+    pm = PlantManager()
+    if pm.update_plant(plant_name, last_fertilized=date):
+        print(f"\n✅ Updated fertilizing date for '{plant_name}' to {date}")
+        plant = pm.get_plant(plant_name)
+        next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
+        print(f"   Next fertilizing: {next_date}")
+        print("")
+    else:
+        print(f"\n❌ Plant '{plant_name}' not found")
+        print("")
+
+
 def cmd_water(args):
     """Record watering a plant."""
     if len(args) < 1:
@@ -244,20 +386,28 @@ def main():
     """Main CLI entry point."""
     if len(sys.argv) < 2:
         print("\n🌱 Plant Care CLI")
-        print("="*50)
+        print("="*60)
         print("\nCommands:")
-        print("  setup              - Initial setup")
-        print("  add <type>         - Add a plant")
-        print("  list               - List all plants")
-        print("  care <type>        - Show care information")
-        print("  watering commence  - See what needs watering")
-        print("  water <name>       - Record watering")
-        print("  fertilize <name>   - Record fertilizing")
-        print("  remove <name>      - Remove a plant")
+        print("  setup                        - Initial setup")
+        print("  add <type>                   - Add a plant")
+        print("  list                         - List all plants")
+        print("  care <type>                  - Show care information")
+        print("  <plant_type>                 - Quick care lookup (e.g., \"snake plant\")")
+        print("\n  watering commence            - See what needs watering")
+        print("  overdue-water                - Show most overdue for watering")
+        print("  overdue-fertilize            - Show most overdue for fertilizing")
+        print("\n  water <name>                 - Record watering today")
+        print("  fertilize <name>             - Record fertilizing today")
+        print("  update-watered <name> <date> - Set last watered date")
+        print("  update-fertilized <name> <date> - Set last fertilized date")
+        print("\n  remove <name>                - Remove a plant")
         print("\nExamples:")
         print("  plant-care add \"Snake Plant\" --nickname \"Fred\"")
+        print("  plant-care \"snake plant\"")
         print("  plant-care watering commence")
+        print("  plant-care overdue-water")
         print("  plant-care water Fred")
+        print("  plant-care update-watered \"Fred\" 2026-03-15")
         print("")
         return
     
@@ -272,6 +422,10 @@ def main():
         'water': lambda: cmd_water(args),
         'fertilize': lambda: cmd_fertilize(args),
         'remove': lambda: cmd_remove(args),
+        'overdue-water': lambda: cmd_overdue_water(),
+        'overdue-fertilize': lambda: cmd_overdue_fertilize(),
+        'update-watered': lambda: cmd_update_watered(args),
+        'update-fertilized': lambda: cmd_update_fertilized(args),
     }
     
     if command == "watering" and args and args[0] == "commence":
@@ -279,8 +433,13 @@ def main():
     elif command in commands:
         commands[command]()
     else:
-        print(f"❌ Unknown command: {command}")
-        print("   Run 'plant-care' for help")
+        # Try as a plant type lookup (shorthand for care command)
+        api = PlantAPI()
+        if api.search_plant(command):
+            cmd_care([command])
+        else:
+            print(f"❌ Unknown command or plant type: {command}")
+            print("   Run 'plant-care' for help")
 
 
 if __name__ == "__main__":
