@@ -175,13 +175,14 @@ def cmd_watering_commence():
     print("")
 
 
-def cmd_overdue_water():
+def cmd_overdue_water(short=False):
     """Show plants most overdue for watering."""
     pm = PlantManager()
     plants = pm.list_plants()
     
     if not plants:
-        print("\n🌱 No plants in collection yet!")
+        if not short:
+            print("\n🌱 No plants in collection yet!")
         return
     
     # Calculate overdue plants
@@ -193,31 +194,39 @@ def cmd_overdue_water():
             overdue.append((plant, days))
     
     if not overdue:
-        print("\n✅ No plants are overdue for watering!")
-        print("")
+        if short:
+            print("✅ No plants overdue")
+        else:
+            print("\n✅ No plants are overdue for watering!")
+            print("")
         return
     
     # Sort by most overdue first (most negative days)
     overdue.sort(key=lambda x: x[1])
     
-    print("\n🔴 OVERDUE FOR WATERING")
-    print("="*50)
-    for plant, days in overdue:
-        next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
-        print(f"\n⚠️  {plant['name']}")
-        print(f"   Type: {plant['common_name']}")
-        print(f"   Should have been watered: {next_date}")
-        print(f"   Status: {abs(days)} days overdue!")
-    print("")
+    if short:
+        for plant, days in overdue:
+            print(f"🔴 {plant['name']}: {abs(days)} days overdue")
+    else:
+        print("\n🔴 OVERDUE FOR WATERING")
+        print("="*50)
+        for plant, days in overdue:
+            next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
+            print(f"\n⚠️  {plant['name']}")
+            print(f"   Type: {plant['common_name']}")
+            print(f"   Should have been watered: {next_date}")
+            print(f"   Status: {abs(days)} days overdue!")
+        print("")
 
 
-def cmd_overdue_fertilize():
+def cmd_overdue_fertilize(short=False):
     """Show plants most overdue for fertilizing with nutrient info."""
     pm = PlantManager()
     plants = pm.list_plants()
     
     if not plants:
-        print("\n🌱 No plants in collection yet!")
+        if not short:
+            print("\n🌱 No plants in collection yet!")
         return
     
     # Calculate overdue plants
@@ -229,29 +238,83 @@ def cmd_overdue_fertilize():
             overdue.append((plant, days))
     
     if not overdue:
-        print("\n✅ No plants are overdue for fertilizing!")
-        print("")
+        if short:
+            print("✅ No plants overdue")
+        else:
+            print("\n✅ No plants are overdue for fertilizing!")
+            print("")
         return
     
     # Sort by most overdue first
     overdue.sort(key=lambda x: x[1])
     
-    # Get nutrient info from API
-    api = PlantAPI()
-    
-    print("\n🌱 OVERDUE FOR FERTILIZING")
-    print("="*50)
-    for plant, days in overdue:
-        next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
-        plant_info = api.search_plant(plant['common_name'])
-        nutrients = plant_info.get('nutrients', 'Balanced houseplant fertilizer') if plant_info else 'Balanced houseplant fertilizer'
+    if short:
+        for plant, days in overdue:
+            print(f"🌱 {plant['name']}: {abs(days)} days overdue")
+    else:
+        # Get nutrient info from API
+        api = PlantAPI()
         
-        print(f"\n⚠️  {plant['name']}")
-        print(f"   Type: {plant['common_name']}")
-        print(f"   Should have been fertilized: {next_date}")
-        print(f"   Status: {abs(days)} days overdue!")
-        print(f"   🧪 Nutrients needed: {nutrients}")
+        print("\n🌱 OVERDUE FOR FERTILIZING")
+        print("="*50)
+        for plant, days in overdue:
+            next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
+            plant_info = api.search_plant(plant['common_name'])
+            nutrients = plant_info.get('nutrients', 'Balanced houseplant fertilizer') if plant_info else 'Balanced houseplant fertilizer'
+            
+            print(f"\n⚠️  {plant['name']}")
+            print(f"   Type: {plant['common_name']}")
+            print(f"   Should have been fertilized: {next_date}")
+            print(f"   Status: {abs(days)} days overdue!")
+            print(f"   🧪 Nutrients needed: {nutrients}")
+        print("")
+
+
+def cmd_overdue_short():
+    """Show combined short view of both watering and fertilizing overdue status."""
+    pm = PlantManager()
+    plants = pm.list_plants()
+    
+    if not plants:
+        return
+    
+    # Calculate overdue plants for watering
+    overdue_water = []
+    for plant in plants:
+        next_date = next_watering_date(plant['last_watered'], plant['water_frequency_days'])
+        days = days_until(next_date)
+        if days < 0:
+            overdue_water.append((plant, days))
+    
+    # Calculate overdue plants for fertilizing
+    overdue_fertilize = []
+    for plant in plants:
+        next_date = next_watering_date(plant['last_fertilized'], plant['fertilize_frequency_days'])
+        days = days_until(next_date)
+        if days < 0:
+            overdue_fertilize.append((plant, days))
+    
+    # Sort by most overdue first
+    overdue_water.sort(key=lambda x: x[1])
+    overdue_fertilize.sort(key=lambda x: x[1])
+    
+    # Display watering status
+    if overdue_water:
+        print("💧 OVERDUE WATERING:")
+        for plant, days in overdue_water:
+            print(f"  🔴 {plant['name']}: {abs(days)} days overdue")
+    else:
+        print("💧 WATERING: ✅ All up to date")
+    
     print("")
+    
+    # Display fertilizing status
+    if overdue_fertilize:
+        print("🌱 OVERDUE FERTILIZING:")
+        for plant, days in overdue_fertilize:
+            print(f"  🌱 {plant['name']}: {abs(days)} days overdue")
+    else:
+        print("🌱 FERTILIZING: ✅ All up to date")
 
 
 def cmd_update_watered(args):
@@ -414,6 +477,11 @@ def main():
     command = sys.argv[1]
     args = sys.argv[2:]
     
+    # Check for short flag
+    has_short_flag = '--short' in args or '-s' in args
+    if has_short_flag:
+        args = [arg for arg in args if arg not in ['--short', '-s']]
+    
     commands = {
         'setup': lambda: cmd_setup(),
         'add': lambda: cmd_add(args),
@@ -422,8 +490,9 @@ def main():
         'water': lambda: cmd_water(args),
         'fertilize': lambda: cmd_fertilize(args),
         'remove': lambda: cmd_remove(args),
-        'overdue-water': lambda: cmd_overdue_water(),
-        'overdue-fertilize': lambda: cmd_overdue_fertilize(),
+        'overdue-water': lambda: cmd_overdue_water(has_short_flag),
+        'overdue-fertilize': lambda: cmd_overdue_fertilize(has_short_flag),
+        'overdue-short': lambda: cmd_overdue_short(),
         'update-watered': lambda: cmd_update_watered(args),
         'update-fertilized': lambda: cmd_update_fertilized(args),
     }
