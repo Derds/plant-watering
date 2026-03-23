@@ -1,0 +1,62 @@
+{
+  "snake plant": {
+    "species": "Sansevieria trifasciata",
+    "common_name": "Snake Plant",
+    "water_frequency_days": 14,
+    "fertilize_frequency_days": 60,
+    "light": "Low to bright indirect light",
+    "humidity": "Low (drought tolerant)",
+    "temperature": "15-30\u00b0C",
+    "care_tips": [
+      "Very drought tolerant - only water when soil is completely dry",
+      "Can survive in low light but grows faster in bright indirect light",
+      "Toxic to pets if ingested",
+      "Rarely needs fertilizing"
+    ]
+  },
+  "pothos": {
+    "species": "Epipremnum aureum",
+    "common_name": "Pothos",
+    "water_frequency_days": 7,
+    "fertilize_frequency_days": 30,
+    "light": "Low to medium indirect light",
+    "humidity": "Medium to high",
+    "temperature": "18-27\u00b0C",
+    "care_tips": [
+      "Water when top 2 inches of soil are dry",
+      "Very forgiving and easy to care for",
+      "Can be propagated easily from cuttings",
+      "Toxic to pets if ingested"
+    ]
+  },
+  "monstera": {
+    "species": "Monstera deliciosa",
+    "common_name": "Monstera",
+    "water_frequency_days": 10,
+    "fertilize_frequency_days": 30,
+    "light": "Bright indirect light",
+    "humidity": "Medium to high",
+    "temperature": "18-27\u00b0C",
+    "care_tips": [
+      "Water when top 2-3 inches of soil are dry",
+      "Loves humidity - mist regularly or use humidifier",
+      "Needs support stake as it grows",
+      "Wipe leaves regularly to keep them glossy"
+    ]
+  },
+  "spider plant": {
+    "species": "Chlorophytum comosum",
+    "common_name": "Spider Plant",
+    "water_frequency_days": 7,
+    "fertilize_frequency_days": 30,
+    "light": "Bright indirect light",
+    "humidity": "Medium",
+    "temperature": "18-27\u00b0C",
+    "care_tips": [
+      "Keep soil lightly moist but not soggy",
+      "Brown tips indicate over-watering or tap water chemicals",
+      "Easy to propagate from spiderettes",
+      "Non-toxic to pets"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "plants": [
+    {
+      "id": "sample-1",
+      "name": "Office Snake Plant",
+      "species": "Sansevieria trifasciata",
+      "common_name": "Snake Plant",
+      "water_frequency_days": 14,
+      "fertilize_frequency_days": 60,
+      "last_watered": "2026-03-10",
+      "last_fertilized": "2026-02-01",
+      "notes": "By the office window, very low maintenance",
+      "light": "Low to bright indirect light",
+      "humidity": "Low",
+      "temperature": "15-30°C"
+    },
+    {
+      "id": "sample-2",
+      "name": "Kitchen Pothos",
+      "species": "Epipremnum aureum",
+      "common_name": "Pothos",
+      "water_frequency_days": 7,
+      "fertilize_frequency_days": 30,
+      "last_watered": "2026-03-20",
+      "last_fertilized": "2026-03-01",
+      "notes": "Loves the kitchen humidity, grows fast!",
+      "light": "Low to medium indirect light",
+      "humidity": "Medium to high",
+      "temperature": "18-27°C"
+    },
+    {
+      "id": "sample-3",
+      "name": "Living Room Monstera",
+      "species": "Monstera deliciosa",
+      "common_name": "Monstera",
+      "water_frequency_days": 10,
+      "fertilize_frequency_days": 30,
+      "last_watered": "2026-03-15",
+      "last_fertilized": "2026-02-20",
+      "notes": "Getting big! Needs support stake soon",
+      "light": "Bright indirect light",
+      "humidity": "Medium to high",
+      "temperature": "18-27°C"
+    }
+  ]
+}

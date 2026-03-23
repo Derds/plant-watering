@@ -1,0 +1,10 @@
+{
+  "api": {
+    "trefle_token": "",
+    "perenual_token": ""
+  },
+  "preferences": {
+    "reminder_days_ahead": 2,
+    "default_water_frequency": 7
+  }
+}

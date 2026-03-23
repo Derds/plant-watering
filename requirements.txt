@@ -1,0 +1,5 @@
+# No external dependencies required for basic functionality
+# All functionality uses Python standard library
+
+# Optional: For future API integration
+# requests==2.31.0
